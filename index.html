@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glenn | Mechanical Engineer &amp; Foodie</title>
-<meta name="description" content="Hi, I’m Glenn. Licensed Mechanical Engineer, foodie, reader and watcher. Say hello.">
+<meta name="description" content="Hi, I’m Glenn. Mechanical Engineer, foodie, reader and watcher. Say hello.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
@@ -53,6 +53,20 @@ p{margin:0 0 1rem;max-width:34rem}
 #verdict{min-height:3.2rem;font-weight:800}
 .again{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
 
+/* menu */
+.menu{margin:1.5rem 0;border-top:2px solid var(--ink)}
+.menu details{border-bottom:2px solid var(--ink)}
+.menu summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  padding:1.1rem .25rem;font-weight:800;font-size:1.35rem;
+}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{background:var(--card)}
+.tag{font-weight:400;font-size:.95rem;color:var(--muted);white-space:nowrap}
+.menu summary::after{content:"+";font-weight:800;margin-left:.25rem;transition:transform .2s}
+.menu details[open] summary::after{transform:rotate(45deg)}
+.menu details p{padding:0 .25rem;margin:0 0 1.25rem}
+
 /* contact */
 .row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
 .btn{
@@ -74,8 +88,8 @@ footer{padding:3rem 0 4rem;color:var(--muted);font-size:.95rem}
 <!-- HERO -->
 <section class="hero">
   <h1>Hi, I’m <span id="name">Glenn</span>.<br>
-  I’m <button class="swap" id="swap" aria-live="polite">a licensed mechanical engineer</button></h1>
-  <p class="muted" id="sub">Licensed Mechanical Engineer by day. Foodie always. In between, I watch things and read things, and I have opinions about both.</p>
+  I’m <button class="swap" id="swap" aria-live="polite">a mechanical engineer</button></h1>
+  <p class="muted" id="sub">Mechanical Engineer by day. Foodie always. In between, I watch things and read things, and I have opinions about both.</p>
   <p class="hint">Click the yellow bit. It changes. <a href="#truths" style="color:inherit">Or skip to the game.</a></p>
 </section>
 
@@ -88,15 +102,33 @@ footer{padding:3rem 0 4rem;color:var(--muted);font-size:.95rem}
   <button class="again" id="again" hidden>Play again with a shuffle</button>
 </section>
 
+<!-- WHAT I DO -->
+<section id="menu">
+  <h2>What I do</h2>
+  <p>Think of it as a menu. Tap an item to see what’s in it.</p>
+  <div class="menu">
+    <details>
+      <summary><span>Mechanical engineering</span><span class="tag">day job</span></summary>
+      <p>Mechanical Engineer. I make machines and systems do what they’re supposed to, and I work out why when they don’t.</p>
+    </details>
+    <details>
+      <summary><span>Eating, seriously</span><span class="tag">always</span></summary>
+      <p>Foodie. I’ll travel for a great plate, and I usually know where I’m eating next before I’ve finished the current meal.</p>
+    </details>
+    <details>
+      <summary><span>Reading and watching</span><span class="tag">after hours</span></summary>
+      <p>Books and shows, taken a little too seriously. Ask for a recommendation, but only if you have time.</p>
+    </details>
+  </div>
+</section>
+
 <!-- CONTACT -->
 <section id="contact">
   <h2>Say hello</h2>
-  <p>Got a project, a question, or a better joke than mine? Write me.</p>
+  <p>Got a project, a question, a restaurant tip, or a better joke than mine? Send me a message.</p>
   <div class="row">
-    <button class="btn" id="copy">Copy my email</button>
-    <a class="btn alt" href="mailto:you@example.com">Open email app</a>
-    <a class="btn alt" href="https://facebook.com/yourname" target="_blank" rel="noopener">Facebook</a>
-    <a class="btn alt" href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="https://instagram.com/glenn.totz" target="_blank" rel="noopener">Message me on Instagram</a>
+    <button class="btn alt" id="copy">Copy @glenn.totz</button>
   </div>
   <p class="muted" id="copied" role="status" aria-live="polite" style="margin-top:1rem"></p>
 </section>
@@ -107,10 +139,10 @@ footer{padding:3rem 0 4rem;color:var(--muted);font-size:.95rem}
 <script>
 /* ============ EDIT THIS BLOCK ============ */
 const ME = {
-  email: "you@example.com",
+  instagram: "glenn.totz",
   // The yellow phrase cycles through these after "I’m ..."
   phrases: [
-    "a licensed mechanical engineer",
+    "a mechanical engineer",
     "a foodie with a torque spec",
     "always researching where to eat next",
     "one episode away from a late night",
@@ -119,14 +151,13 @@ const ME = {
   ],
   // Two true, one false. Set lie:true on exactly ONE. 'why' shows after the guess.
   statements: [
-    { text: "I’m a licensed Mechanical Engineer.",               lie: false, why: "Licensed and stamped. It’s official." },
+    { text: "I’m a Mechanical Engineer.",               lie: false, why: "Yes, I build and fix things for a living." },
     { text: "I plan my day around where I’m eating next.",       lie: false, why: "Lunch is a serious engineering problem." },
     { text: "I’ve never finished a book I started.",             lie: true,  why: "Reading is kind of my thing." }
   ]
 };
 /* ========================================= */
 
-document.getElementById("copy").dataset.email = ME.email;
 document.getElementById("yr").textContent = new Date().getFullYear();
 
 // Hero phrase cycler
@@ -174,10 +205,10 @@ render();
 const copied = document.getElementById("copied");
 document.getElementById("copy").addEventListener("click", async () => {
   try {
-    await navigator.clipboard.writeText(ME.email);
-    copied.textContent = "Copied. " + ME.email;
+    await navigator.clipboard.writeText("@" + ME.instagram);
+    copied.textContent = "Copied. Find me at @" + ME.instagram;
   } catch (e) {
-    copied.textContent = "Couldn’t copy. My email is " + ME.email;
+    copied.textContent = "Couldn’t copy. I’m @" + ME.instagram + " on Instagram.";
   }
 });
 </script>
