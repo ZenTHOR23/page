@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glenn | Mechanical Engineer &amp; Foodie</title>
+<meta name="description" content="Hi, I’m Glenn. Licensed Mechanical Engineer, foodie, reader and watcher. Say hello.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eff4; --ink:#101c2c; --muted:#4a586b; --hi:#ffd23f; --bad:#ff6b6b; --good:#2fb67c; --card:#ffffff;
+  --font:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1824; --ink:#eef3f8; --muted:#9db0c6; --card:#182638;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1.125rem;line-height:1.55}
+main{max-width:46rem;margin:0 auto;padding:0 1.5rem}
+section{padding:5rem 0}
+h1,h2{line-height:1.05;margin:0 0 1.25rem;letter-spacing:-.02em}
+h1{font-size:clamp(2.6rem,9vw,5rem);font-weight:800}
+h2{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800}
+p{margin:0 0 1rem;max-width:34rem}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+
+/* hero */
+.hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center}
+.swap{
+  font:inherit;font-weight:800;color:inherit;background:var(--hi);color:#101c2c;
+  border:0;border-radius:.3em;padding:0 .25em;cursor:pointer;
+  box-shadow:0 .08em 0 var(--ink);transition:transform .12s;
+}
+.swap:active{transform:translateY(.08em);box-shadow:none}
+.hint{font-size:.95rem;color:var(--muted);margin-top:1.5rem}
+
+/* game */
+.stmts{display:grid;gap:.75rem;margin:1.5rem 0}
+.stmt{
+  font:inherit;text-align:left;width:100%;padding:1.1rem 1.25rem;border-radius:.75rem;
+  background:var(--card);color:var(--ink);border:2px solid var(--ink);cursor:pointer;
+  transition:transform .12s,background .2s;
+}
+.stmt:hover:not(:disabled){transform:translateX(.4rem)}
+.stmt:disabled{cursor:default}
+.stmt.lie{background:var(--bad);color:#101c2c;border-color:var(--bad)}
+.stmt.truth{background:var(--good);color:#101c2c;border-color:var(--good)}
+.stmt small{display:block;margin-top:.35rem;opacity:.85}
+#verdict{min-height:3.2rem;font-weight:800}
+.again{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+
+/* contact */
+.row{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem}
+.btn{
+  font:inherit;font-weight:800;text-decoration:none;cursor:pointer;
+  padding:.8rem 1.3rem;border-radius:.6rem;border:2px solid var(--ink);
+  background:var(--hi);color:#101c2c;box-shadow:0 .2rem 0 var(--ink);
+  transition:transform .12s,box-shadow .12s;
+}
+.btn:active{transform:translateY(.2rem);box-shadow:none}
+.btn.alt{background:transparent;color:var(--ink)}
+footer{padding:3rem 0 4rem;color:var(--muted);font-size:.95rem}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Hi, I’m <span id="name">Glenn</span>.<br>
+  I’m <button class="swap" id="swap" aria-live="polite">a licensed mechanical engineer</button></h1>
+  <p class="muted" id="sub">Licensed Mechanical Engineer by day. Foodie always. In between, I watch things and read things, and I have opinions about both.</p>
+  <p class="hint">Click the yellow bit. It changes. <a href="#truths" style="color:inherit">Or skip to the game.</a></p>
+</section>
+
+<!-- ABOUT: two truths and a lie -->
+<section id="truths">
+  <h2>Two truths and a lie</h2>
+  <p>Three things about me. One is made up. Pick the lie.</p>
+  <div class="stmts" id="stmts"></div>
+  <div id="verdict" role="status" aria-live="polite"></div>
+  <button class="again" id="again" hidden>Play again with a shuffle</button>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2>Say hello</h2>
+  <p>Got a project, a question, or a better joke than mine? Write me.</p>
+  <div class="row">
+    <button class="btn" id="copy">Copy my email</button>
+    <a class="btn alt" href="mailto:you@example.com">Open email app</a>
+    <a class="btn alt" href="https://facebook.com/yourname" target="_blank" rel="noopener">Facebook</a>
+    <a class="btn alt" href="https://github.com/yourname" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <p class="muted" id="copied" role="status" aria-live="polite" style="margin-top:1rem"></p>
+</section>
+
+<footer>© <span id="yr"></span> Glenn. Built by hand, hosted for free.</footer>
+</main>
+
+<script>
+/* ============ EDIT THIS BLOCK ============ */
+const ME = {
+  email: "you@example.com",
+  // The yellow phrase cycles through these after "I’m ..."
+  phrases: [
+    "a licensed mechanical engineer",
+    "a foodie with a torque spec",
+    "always researching where to eat next",
+    "one episode away from a late night",
+    "the person with a book in the bag",
+    "professionally suspicious of loose bolts"
+  ],
+  // Two true, one false. Set lie:true on exactly ONE. 'why' shows after the guess.
+  statements: [
+    { text: "I’m a licensed Mechanical Engineer.",               lie: false, why: "Licensed and stamped. It’s official." },
+    { text: "I plan my day around where I’m eating next.",       lie: false, why: "Lunch is a serious engineering problem." },
+    { text: "I’ve never finished a book I started.",             lie: true,  why: "Reading is kind of my thing." }
+  ]
+};
+/* ========================================= */
+
+document.getElementById("copy").dataset.email = ME.email;
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+// Hero phrase cycler
+let pi = 0;
+const swap = document.getElementById("swap");
+swap.textContent = ME.phrases[0];
+swap.addEventListener("click", () => {
+  pi = (pi + 1) % ME.phrases.length;
+  swap.textContent = ME.phrases[pi];
+});
+
+// Two truths and a lie
+const box = document.getElementById("stmts");
+const verdict = document.getElementById("verdict");
+const again = document.getElementById("again");
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function render(){
+  box.innerHTML = ""; verdict.textContent = ""; again.hidden = true;
+  shuffle(ME.statements).forEach(s => {
+    const b = document.createElement("button");
+    b.className = "stmt";
+    b.textContent = s.text;
+    b.addEventListener("click", () => {
+      box.querySelectorAll(".stmt").forEach((el, i) => {
+        const item = el._s;
+        el.disabled = true;
+        el.classList.add(item.lie ? "lie" : "truth");
+        const n = document.createElement("small");
+        n.textContent = item.lie ? "The lie. " + item.why : item.why;
+        el.appendChild(n);
+      });
+      verdict.textContent = s.lie ? "Got it. You can spot a fib." : "Nope, that one’s true. The lie is in red.";
+      again.hidden = false;
+    });
+    b._s = s;
+    box.appendChild(b);
+  });
+}
+again.addEventListener("click", render);
+render();
+
+// Copy email
+const copied = document.getElementById("copied");
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(ME.email);
+    copied.textContent = "Copied. " + ME.email;
+  } catch (e) {
+    copied.textContent = "Couldn’t copy. My email is " + ME.email;
+  }
+});
+</script>
+</body>
+</html>
